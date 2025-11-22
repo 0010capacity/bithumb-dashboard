@@ -1,6 +1,6 @@
-import { privateApi } from './bithumbApi';
-import { PRIVATE_API } from '../constants/endpoints';
-import { getApiKeys } from '../utils/apiHelpers';
+import { privateApi } from "./bithumbApi";
+import { PRIVATE_API } from "../constants/endpoints";
+import { getApiKeys } from "../utils/apiHelpers";
 
 /**
  * Private API 함수들
@@ -15,13 +15,17 @@ export const getAccounts = async () => {
   try {
     const { accessKey, secretKey } = getApiKeys();
     if (!accessKey || !secretKey) {
-      throw new Error('API 키가 설정되지 않았습니다.');
+      throw new Error("API 키가 설정되지 않았습니다.");
     }
 
-    const data = await privateApi.get(PRIVATE_API.ACCOUNTS, accessKey, secretKey);
+    const data = await privateApi.get(
+      PRIVATE_API.ACCOUNTS,
+      accessKey,
+      secretKey,
+    );
     return data;
   } catch (error) {
-    console.error('계좌 조회 실패:', error);
+    console.error("계좌 조회 실패:", error);
     throw error;
   }
 };
@@ -35,18 +39,18 @@ export const getOrdersChance = async (market) => {
   try {
     const { accessKey, secretKey } = getApiKeys();
     if (!accessKey || !secretKey) {
-      throw new Error('API 키가 설정되지 않았습니다.');
+      throw new Error("API 키가 설정되지 않았습니다.");
     }
 
     const data = await privateApi.get(
       PRIVATE_API.ORDERS_CHANCE,
       accessKey,
       secretKey,
-      { market }
+      { market },
     );
     return data;
   } catch (error) {
-    console.error('주문 가능 정보 조회 실패:', error);
+    console.error("주문 가능 정보 조회 실패:", error);
     throw error;
   }
 };
@@ -60,13 +64,15 @@ export const getOrder = async (uuid) => {
   try {
     const { accessKey, secretKey } = getApiKeys();
     if (!accessKey || !secretKey) {
-      throw new Error('API 키가 설정되지 않았습니다.');
+      throw new Error("API 키가 설정되지 않았습니다.");
     }
 
-    const data = await privateApi.get(PRIVATE_API.ORDER, accessKey, secretKey, { uuid });
+    const data = await privateApi.get(PRIVATE_API.ORDER, accessKey, secretKey, {
+      uuid,
+    });
     return data;
   } catch (error) {
-    console.error('주문 조회 실패:', error);
+    console.error("주문 조회 실패:", error);
     throw error;
   }
 };
@@ -80,18 +86,18 @@ export const getOrders = async (options = {}) => {
   try {
     const { accessKey, secretKey } = getApiKeys();
     if (!accessKey || !secretKey) {
-      throw new Error('API 키가 설정되지 않았습니다.');
+      throw new Error("API 키가 설정되지 않았습니다.");
     }
 
     const {
       market,
-      state = 'wait', // wait, watch, done, cancel
+      state = "wait", // wait, watch, done, cancel
       states,
       uuids,
       identifiers,
       page = 1,
       limit = 100,
-      order_by = 'desc', // asc, desc
+      order_by = "desc", // asc, desc
     } = options;
 
     const params = {
@@ -106,10 +112,15 @@ export const getOrders = async (options = {}) => {
     if (uuids) params.uuids = uuids;
     if (identifiers) params.identifiers = identifiers;
 
-    const data = await privateApi.get(PRIVATE_API.ORDERS, accessKey, secretKey, params);
+    const data = await privateApi.get(
+      PRIVATE_API.ORDERS,
+      accessKey,
+      secretKey,
+      params,
+    );
     return data;
   } catch (error) {
-    console.error('주문 리스트 조회 실패:', error);
+    console.error("주문 리스트 조회 실패:", error);
     throw error;
   }
 };
@@ -123,7 +134,7 @@ export const createOrder = async (orderParams) => {
   try {
     const { accessKey, secretKey } = getApiKeys();
     if (!accessKey || !secretKey) {
-      throw new Error('API 키가 설정되지 않았습니다.');
+      throw new Error("API 키가 설정되지 않았습니다.");
     }
 
     const {
@@ -137,28 +148,33 @@ export const createOrder = async (orderParams) => {
 
     // 필수 파라미터 검증
     if (!market || !side || !ord_type) {
-      throw new Error('필수 파라미터가 누락되었습니다.');
+      throw new Error("필수 파라미터가 누락되었습니다.");
     }
 
     // 지정가 주문 검증
-    if (ord_type === 'limit' && (!price || !volume)) {
-      throw new Error('지정가 주문은 가격과 수량이 필요합니다.');
+    if (ord_type === "limit" && (!price || !volume)) {
+      throw new Error("지정가 주문은 가격과 수량이 필요합니다.");
     }
 
     // 시장가 매수 주문 검증
-    if (ord_type === 'market' && side === 'bid' && !price) {
-      throw new Error('시장가 매수 주문은 매수 금액이 필요합니다.');
+    if (ord_type === "market" && side === "bid" && !price) {
+      throw new Error("시장가 매수 주문은 매수 금액이 필요합니다.");
     }
 
     // 시장가 매도 주문 검증
-    if (ord_type === 'market' && side === 'ask' && !volume) {
-      throw new Error('시장가 매도 주문은 매도 수량이 필요합니다.');
+    if (ord_type === "market" && side === "ask" && !volume) {
+      throw new Error("시장가 매도 주문은 매도 수량이 필요합니다.");
     }
 
-    const data = await privateApi.post(PRIVATE_API.ORDER, accessKey, secretKey, orderParams);
+    const data = await privateApi.post(
+      PRIVATE_API.ORDER,
+      accessKey,
+      secretKey,
+      orderParams,
+    );
     return data;
   } catch (error) {
-    console.error('주문 실패:', error);
+    console.error("주문 실패:", error);
     throw error;
   }
 };
@@ -172,22 +188,22 @@ export const cancelOrder = async (uuid) => {
   try {
     const { accessKey, secretKey } = getApiKeys();
     if (!accessKey || !secretKey) {
-      throw new Error('API 키가 설정되지 않았습니다.');
+      throw new Error("API 키가 설정되지 않았습니다.");
     }
 
     if (!uuid) {
-      throw new Error('주문 UUID가 필요합니다.');
+      throw new Error("주문 UUID가 필요합니다.");
     }
 
     const data = await privateApi.delete(
       PRIVATE_API.ORDER_CANCEL,
       accessKey,
       secretKey,
-      { uuid }
+      { uuid },
     );
     return data;
   } catch (error) {
-    console.error('주문 취소 실패:', error);
+    console.error("주문 취소 실패:", error);
     throw error;
   }
 };
@@ -202,10 +218,17 @@ export const getWithdraws = async (currency, options = {}) => {
   try {
     const { accessKey, secretKey } = getApiKeys();
     if (!accessKey || !secretKey) {
-      throw new Error('API 키가 설정되지 않았습니다.');
+      throw new Error("API 키가 설정되지 않았습니다.");
     }
 
-    const { state, uuids, txids, limit = 100, page = 1, order_by = 'desc' } = options;
+    const {
+      state,
+      uuids,
+      txids,
+      limit = 100,
+      page = 1,
+      order_by = "desc",
+    } = options;
 
     const params = {
       currency,
@@ -218,10 +241,15 @@ export const getWithdraws = async (currency, options = {}) => {
     if (uuids) params.uuids = uuids;
     if (txids) params.txids = txids;
 
-    const data = await privateApi.get(PRIVATE_API.WITHDRAWS, accessKey, secretKey, params);
+    const data = await privateApi.get(
+      PRIVATE_API.WITHDRAWS,
+      accessKey,
+      secretKey,
+      params,
+    );
     return data;
   } catch (error) {
-    console.error('출금 리스트 조회 실패:', error);
+    console.error("출금 리스트 조회 실패:", error);
     throw error;
   }
 };
@@ -236,10 +264,17 @@ export const getDeposits = async (currency, options = {}) => {
   try {
     const { accessKey, secretKey } = getApiKeys();
     if (!accessKey || !secretKey) {
-      throw new Error('API 키가 설정되지 않았습니다.');
+      throw new Error("API 키가 설정되지 않았습니다.");
     }
 
-    const { state, uuids, txids, limit = 100, page = 1, order_by = 'desc' } = options;
+    const {
+      state,
+      uuids,
+      txids,
+      limit = 100,
+      page = 1,
+      order_by = "desc",
+    } = options;
 
     const params = {
       currency,
@@ -252,10 +287,15 @@ export const getDeposits = async (currency, options = {}) => {
     if (uuids) params.uuids = uuids;
     if (txids) params.txids = txids;
 
-    const data = await privateApi.get(PRIVATE_API.DEPOSITS, accessKey, secretKey, params);
+    const data = await privateApi.get(
+      PRIVATE_API.DEPOSITS,
+      accessKey,
+      secretKey,
+      params,
+    );
     return data;
   } catch (error) {
-    console.error('입금 리스트 조회 실패:', error);
+    console.error("입금 리스트 조회 실패:", error);
     throw error;
   }
 };
@@ -268,13 +308,17 @@ export const getWalletStatus = async () => {
   try {
     const { accessKey, secretKey } = getApiKeys();
     if (!accessKey || !secretKey) {
-      throw new Error('API 키가 설정되지 않았습니다.');
+      throw new Error("API 키가 설정되지 않았습니다.");
     }
 
-    const data = await privateApi.get(PRIVATE_API.WALLET_STATUS, accessKey, secretKey);
+    const data = await privateApi.get(
+      PRIVATE_API.WALLET_STATUS,
+      accessKey,
+      secretKey,
+    );
     return data;
   } catch (error) {
-    console.error('입출금 현황 조회 실패:', error);
+    console.error("입출금 현황 조회 실패:", error);
     throw error;
   }
 };
@@ -283,17 +327,21 @@ export const getWalletStatus = async () => {
  * API 키 리스트 조회
  * @returns {Promise<Array>} API 키 정보 배열
  */
-export const getApiKeys = async () => {
+export const getApiKeysList = async () => {
   try {
     const { accessKey, secretKey } = getApiKeys();
     if (!accessKey || !secretKey) {
-      throw new Error('API 키가 설정되지 않았습니다.');
+      throw new Error("API 키가 설정되지 않았습니다.");
     }
 
-    const data = await privateApi.get(PRIVATE_API.API_KEYS, accessKey, secretKey);
+    const data = await privateApi.get(
+      PRIVATE_API.API_KEYS,
+      accessKey,
+      secretKey,
+    );
     return data;
   } catch (error) {
-    console.error('API 키 리스트 조회 실패:', error);
+    console.error("API 키 리스트 조회 실패:", error);
     throw error;
   }
 };
@@ -341,7 +389,7 @@ export const calculateTotalAssetValue = (accounts, tickers) => {
     const locked = parseFloat(account.locked) || 0;
     const totalAmount = balance + locked;
 
-    if (currency === 'KRW') {
+    if (currency === "KRW") {
       // 원화는 그대로 더함
       totalValue += totalAmount;
     } else {
