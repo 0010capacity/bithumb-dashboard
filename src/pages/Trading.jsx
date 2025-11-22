@@ -7,6 +7,7 @@ import MarketList from "../components/market/MarketList";
 import PriceCard from "../components/market/PriceCard";
 import OrderBook from "../components/market/OrderBook";
 import TradeHistory from "../components/market/TradeHistory";
+import OrderPanel from "../components/trading/OrderPanel";
 
 function Trading() {
   const navigate = useNavigate();
@@ -89,23 +90,7 @@ function Trading() {
               <TradeHistory market={selectedMarket} limit={30} />
             </Grid>
             <Grid item xs={12}>
-              <Card sx={{ p: 3, minHeight: 200 }}>
-                <Typography variant="h6" sx={{ mb: 2, fontWeight: 600 }}>
-                  주문하기
-                </Typography>
-                <Box
-                  sx={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    minHeight: 150,
-                  }}
-                >
-                  <Typography variant="body2" color="text.tertiary">
-                    거래 기능을 개발 중입니다...
-                  </Typography>
-                </Box>
-              </Card>
+              <OrderPanel market={selectedMarket} />
             </Grid>
           </Grid>
         </Grid>
