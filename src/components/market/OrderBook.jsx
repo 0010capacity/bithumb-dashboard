@@ -1,0 +1,222 @@
+import { useState, useEffect } from 'react';
+import {
+  Box,
+  Card,
+  Typography,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  CircularProgress,
+  Alert,
+} from '@mui/material';
+import { getOrderbook } from '../../services/publicApi';
+import { formatPrice, formatVolume } from '../../utils/apiHelpers';
+
+function OrderBook({ market }) {
+  const [orderbook, setOrderbook] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    if (!market) {
+      setLoading(false);
+      return;
+    }
+
+    const fetchOrderbook = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        const data = await getOrderbook(market);
+        if (data && data.length > 0) {
+          setOrderbook(data[0]);
+        }
+      } catch (err) {
+        console.error('호가 정보 조회 실패:', err);
+        setError('호가 정보를 불러오는데 실패했습니다.');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchOrderbook();
+
+    // 1초마다 호가 정보 업데이트
+    const interval = setInterval(fetchOrderbook, 1000);
+
+    return () => clearInterval(interval);
+  }, [market]);
+
+  if (!market) {
+    return (
+      <Card sx={{ p: 3 }}>
+        <Typography variant="body2" color="text.tertiary" align="center">
+          마켓을 선택해주세요
+        </Typography>
+      </Card>
+    );
+  }
+
+  if (loading && !orderbook) {
+    return (
+      <Card sx={{ p: 3 }}>
+        <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
+          <CircularProgress size={32} />
+        </Box>
+      </Card>
+    );
+  }
+
+  if (error) {
+    return (
+      <Card sx={{ p: 3 }}>
+        <Alert severity="error">{error}</Alert>
+      </Card>
+    );
+  }
+
+  if (!orderbook || !orderbook.orderbook_units) {
+    return (
+      <Card sx={{ p: 3 }}>
+        <Typography variant="body2" color="text.tertiary" align="center">
+          호가 정보가 없습니다
+        </Typography>
+      </Card>
+    );
+  }
+
+  const units = orderbook.orderbook_units.slice(0, 15);
+
+  // 최대 수량을 기준으로 바 차트 너비 계산
+  const maxSize = Math.max(
+    ...units.map((u) => Math.max(u.ask_size, u.bid_size))
+  );
+
+  const getBarWidth = (size) => {
+    if (!maxSize || maxSize === 0) return 0;
+    return (size / maxSize) * 100;
+  };
+
+  return (
+    <Card>
+      <Box sx={{ p: 2, borderBottom: 1, borderColor: 'divider' }}>
+        <Typography variant="h6" fontWeight={600}>
+          호가
+        </Typography>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 1 }}>
+          <Box>
+            <Typography variant="caption" color="text.tertiary">
+              매수 총 잔량
+            </Typography>
+            <Typography variant="body2" fontWeight={600} color="success.main">
+              {formatVolume(orderbook.total_bid_size)}
+            </Typography>
+          </Box>
+          <Box sx={{ textAlign: 'right' }}>
+            <Typography variant="caption" color="text.tertiary">
+              매도 총 잔량
+            </Typography>
+            <Typography variant="body2" fontWeight={600} color="error.main">
+              {formatVolume(orderbook.total_ask_size)}
+            </Typography>
+          </Box>
+        </Box>
+      </Box>
+
+      <TableContainer sx={{ maxHeight: 600 }}>
+        <Table size="small">
+          <TableHead>
+            <TableRow>
+              <TableCell align="left" width="30%">
+                매도 수량
+              </TableCell>
+              <TableCell align="center" width="40%">
+                가격 (KRW)
+              </TableCell>
+              <TableCell align="right" width="30%">
+                매수 수량
+              </TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {units.map((unit, index) => (
+              <TableRow key={index} hover>
+                {/* 매도 */}
+                <TableCell
+                  align="left"
+                  sx={{
+                    position: 'relative',
+                    bgcolor: 'background.paper',
+                  }}
+                >
+                  <Box
+                    sx={{
+                      position: 'absolute',
+                      right: 0,
+                      top: 0,
+                      bottom: 0,
+                      width: `${getBarWidth(unit.ask_size)}%`,
+                      bgcolor: 'error.main',
+                      opacity: 0.1,
+                      zIndex: 0,
+                    }}
+                  />
+                  <Typography
+                    variant="body2"
+                    sx={{ position: 'relative', zIndex: 1 }}
+                  >
+                    {formatVolume(unit.ask_size)}
+                  </Typography>
+                </TableCell>
+
+                {/* 가격 */}
+                <TableCell
+                  align="center"
+                  sx={{
+                    fontWeight: 600,
+                    color: unit.ask_price > unit.bid_price ? 'error.main' : 'success.main',
+                  }}
+                >
+                  {formatPrice(unit.ask_price)}
+                </TableCell>
+
+                {/* 매수 */}
+                <TableCell
+                  align="right"
+                  sx={{
+                    position: 'relative',
+                    bgcolor: 'background.paper',
+                  }}
+                >
+                  <Box
+                    sx={{
+                      position: 'absolute',
+                      left: 0,
+                      top: 0,
+                      bottom: 0,
+                      width: `${getBarWidth(unit.bid_size)}%`,
+                      bgcolor: 'success.main',
+                      opacity: 0.1,
+                      zIndex: 0,
+                    }}
+                  />
+                  <Typography
+                    variant="body2"
+                    sx={{ position: 'relative', zIndex: 1 }}
+                  >
+                    {formatVolume(unit.bid_size)}
+                  </Typography>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
+    </Card>
+  );
+}
+
+export default OrderBook;
