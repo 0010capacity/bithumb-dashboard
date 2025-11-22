@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import useMarketStore from "../store/marketStore";
 import useApiKeyStore from "../store/apiKeyStore";
 import MarketList from "../components/market/MarketList";
+import OrderList from "../components/trading/OrderList";
 import { formatKRW, formatChangeRate } from "../utils/apiHelpers";
 
 function Dashboard() {
@@ -131,6 +132,13 @@ function Dashboard() {
                 가능합니다.
               </Typography>
             </Card>
+          </Grid>
+        )}
+
+        {/* 최근 주문 내역 */}
+        {hasKeys() && (
+          <Grid item xs={12}>
+            <OrderList limit={10} />
           </Grid>
         )}
 
