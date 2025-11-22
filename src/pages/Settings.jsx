@@ -680,10 +680,22 @@ function Settings() {
                 }}
               >
                 <Typography variant="caption" color="text.tertiary">
+                  라이선스
+                </Typography>
+                <Chip label="MIT" size="small" />
+              </Box>
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                }}
+              >
+                <Typography variant="caption" color="text.tertiary">
                   저장소
                 </Typography>
                 <Link
-                  href="https://github.com"
+                  href="https://github.com/0010capacity/bithumb-dashboard"
                   target="_blank"
                   rel="noopener noreferrer"
                   sx={{ fontSize: "0.75rem", fontWeight: 600 }}
