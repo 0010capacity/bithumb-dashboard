@@ -166,21 +166,33 @@ export const createOrder = async (orderParams) => {
       throw new Error("지정가 주문은 가격과 수량이 필요합니다.");
     }
 
-    // 시장가 매수 주문 검증
-    if (ord_type === "market" && side === "bid" && !price) {
+    // 시장가 매수 주문 검증 (ord_type: "price")
+    if (ord_type === "price" && side === "bid" && !price) {
       throw new Error("시장가 매수 주문은 매수 금액이 필요합니다.");
     }
 
-    // 시장가 매도 주문 검증
+    // 시장가 매도 주문 검증 (ord_type: "market")
     if (ord_type === "market" && side === "ask" && !volume) {
       throw new Error("시장가 매도 주문은 매도 수량이 필요합니다.");
     }
+
+    // 공식 문서 순서대로 파라미터 재구성 (market, side, volume, price, ord_type)
+    const orderedParams = {
+      market,
+      side,
+      ...(volume !== undefined && { volume: String(volume) }),
+      ...(price !== undefined && { price: String(price) }),
+      ord_type,
+      ...(identifier && { identifier }),
+    };
+
+    console.log("[createOrder] Ordered Params:", orderedParams);
 
     const data = await privateApi.post(
       PRIVATE_API.ORDERS,
       accessKey,
       secretKey,
-      orderParams,
+      orderedParams,
     );
     return data;
   } catch (error) {

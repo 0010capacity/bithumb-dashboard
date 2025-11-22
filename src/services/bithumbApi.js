@@ -4,7 +4,7 @@ import { BASE_URL } from "../constants/endpoints";
 import { handleApiError } from "../utils/apiHelpers";
 
 /**
- * 쿼리 파라미터를 Bithumb API 순서대로 변환
+ * 쿼리 파라미터를 Bithumb API 순서대로 변환 (GET/DELETE 요청용)
  * Bithumb 공식 예시: market, limit, page, order_by, uuids[]
  * @param {object} params - 파라미터 객체
  * @returns {string} 순서대로 정렬된 쿼리 문자열
@@ -55,6 +55,34 @@ const buildQueryString = (params) => {
       } else if (value !== null && value !== undefined) {
         queryParts.push(`${key}=${encodeURIComponent(value)}`);
       }
+    }
+  }
+
+  return queryParts.join("&");
+};
+
+/**
+ * POST body를 querystring으로 변환 (객체 순서 유지)
+ * Node.js의 querystring.encode()와 동일하게 동작
+ * @param {object} params - 파라미터 객체
+ * @returns {string} querystring 형식의 문자열
+ */
+const encodeBodyToQueryString = (params) => {
+  if (!params || Object.keys(params).length === 0) {
+    return "";
+  }
+
+  const queryParts = [];
+
+  // 객체의 키 순서를 그대로 유지
+  for (const key of Object.keys(params)) {
+    const value = params[key];
+    if (Array.isArray(value)) {
+      queryParts.push(
+        value.map((v) => `${key}[]=${encodeURIComponent(v)}`).join("&"),
+      );
+    } else if (value !== null && value !== undefined) {
+      queryParts.push(`${key}=${encodeURIComponent(value)}`);
     }
   }
 
@@ -304,10 +332,17 @@ const generateAuthToken = async (
       `[Auth Token] Method: ${method}, Endpoint: ${endpoint}, Nonce: ${nonce}`,
     );
 
-    // GET/DELETE 요청의 경우 query_hash 포함
-    if (method === "GET" || method === "DELETE") {
-      const queryString = buildQueryString(params);
-      console.log(`[Auth Token] Query String: ${queryString || "(없음)"}`);
+    // GET/DELETE/POST 모든 요청에서 params가 있으면 query_hash 포함
+    if (Object.keys(params).length > 0) {
+      // POST 요청은 body 순서 유지, GET/DELETE는 정렬된 순서 사용
+      const queryString =
+        method === "POST"
+          ? encodeBodyToQueryString(params)
+          : buildQueryString(params);
+
+      console.log(
+        `[Auth Token] Query String for Hash (${method}): ${queryString || "(없음)"}`,
+      );
 
       if (queryString) {
         // SHA512 해시 생성
