@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from "react";
 import {
   Box,
   Card,
@@ -15,21 +15,21 @@ import {
   Chip,
   CircularProgress,
   Alert,
-} from '@mui/material';
-import SearchIcon from '@mui/icons-material/Search';
-import StarIcon from '@mui/icons-material/Star';
-import StarBorderIcon from '@mui/icons-material/StarBorder';
-import useMarketStore from '../../store/marketStore';
-import { getMarkets, getTicker } from '../../services/publicApi';
+} from "@mui/material";
+import SearchIcon from "@mui/icons-material/Search";
+import StarIcon from "@mui/icons-material/Star";
+import StarBorderIcon from "@mui/icons-material/StarBorder";
+import useMarketStore from "../../store/marketStore";
+import { getMarkets, getTicker } from "../../services/publicApi";
 import {
   formatPrice,
   formatChangeRate,
   formatCompactNumber,
   getChangeColor,
-} from '../../utils/apiHelpers';
+} from "../../utils/apiHelpers";
 
 function MarketList() {
-  const [searchKeyword, setSearchKeyword] = useState('');
+  const [searchKeyword, setSearchKeyword] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -57,18 +57,20 @@ function MarketList() {
 
         // 마켓 목록 조회
         const marketsData = await getMarkets(true);
-        const krwMarkets = marketsData.filter(m => m.market.startsWith('KRW-'));
+        const krwMarkets = marketsData.filter((m) =>
+          m.market.startsWith("KRW-"),
+        );
         setMarkets(krwMarkets);
 
         // 현재가 정보 조회
-        const marketCodes = krwMarkets.map(m => m.market);
+        const marketCodes = krwMarkets.map((m) => m.market);
         if (marketCodes.length > 0) {
           const tickersData = await getTicker(marketCodes);
           setTickers(tickersData);
         }
       } catch (err) {
-        console.error('데이터 로드 실패:', err);
-        setError('시장 데이터를 불러오는데 실패했습니다.');
+        console.error("데이터 로드 실패:", err);
+        setError("시장 데이터를 불러오는데 실패했습니다.");
       } finally {
         setLoading(false);
       }
@@ -83,11 +85,11 @@ function MarketList() {
 
     const interval = setInterval(async () => {
       try {
-        const marketCodes = markets.map(m => m.market);
+        const marketCodes = markets.map((m) => m.market);
         const tickersData = await getTicker(marketCodes);
         setTickers(tickersData);
       } catch (err) {
-        console.error('현재가 업데이트 실패:', err);
+        console.error("현재가 업데이트 실패:", err);
       }
     }, 5000); // 5초마다 업데이트
 
@@ -107,15 +109,17 @@ function MarketList() {
   });
 
   // 즐겨찾기와 일반 마켓 분리 및 정렬
-  const favoriteMarkets = filteredMarkets.filter(m => isFavorite(m.market));
-  const regularMarkets = filteredMarkets.filter(m => !isFavorite(m.market));
+  const favoriteMarkets = filteredMarkets.filter((m) => isFavorite(m.market));
+  const regularMarkets = filteredMarkets.filter((m) => !isFavorite(m.market));
 
   // 거래량 순으로 정렬
   const sortByVolume = (a, b) => {
     const tickerA = tickers[a.market];
     const tickerB = tickers[b.market];
     if (!tickerA || !tickerB) return 0;
-    return (tickerB.acc_trade_price_24h || 0) - (tickerA.acc_trade_price_24h || 0);
+    return (
+      (tickerB.acc_trade_price_24h || 0) - (tickerA.acc_trade_price_24h || 0)
+    );
   };
 
   favoriteMarkets.sort(sortByVolume);
@@ -130,7 +134,14 @@ function MarketList() {
   if (loading) {
     return (
       <Card sx={{ p: 4 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 400 }}>
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            minHeight: 400,
+          }}
+        >
           <CircularProgress />
         </Box>
       </Card>
@@ -147,38 +158,57 @@ function MarketList() {
 
   return (
     <Card>
-      <Box sx={{ p: 2 }}>
+      <Box sx={{ p: 2.5, borderBottom: 1, borderColor: "divider" }}>
+        <Typography variant="h6" fontWeight={700} gutterBottom>
+          마켓
+        </Typography>
         <TextField
           fullWidth
-          placeholder="코인 검색 (이름, 심볼)"
+          placeholder="코인 검색"
           value={searchKeyword}
           onChange={(e) => setSearchKeyword(e.target.value)}
+          size="small"
           InputProps={{
             startAdornment: (
               <InputAdornment position="start">
-                <SearchIcon />
+                <SearchIcon sx={{ color: "text.tertiary" }} />
               </InputAdornment>
             ),
+          }}
+          sx={{
+            "& .MuiOutlinedInput-root": {
+              bgcolor: "background.default",
+            },
           }}
         />
       </Box>
 
-      <TableContainer sx={{ maxHeight: 600 }}>
-        <Table stickyHeader>
+      <TableContainer sx={{ maxHeight: 550 }}>
+        <Table stickyHeader size="small">
           <TableHead>
             <TableRow>
-              <TableCell width={50}></TableCell>
-              <TableCell>코인</TableCell>
-              <TableCell align="right">현재가</TableCell>
-              <TableCell align="right">변화율</TableCell>
-              <TableCell align="right">거래대금(24h)</TableCell>
+              <TableCell width={40} sx={{ fontWeight: 600 }}></TableCell>
+              <TableCell sx={{ fontWeight: 600 }}>코인</TableCell>
+              <TableCell align="right" sx={{ fontWeight: 600 }}>
+                현재가
+              </TableCell>
+              <TableCell align="right" sx={{ fontWeight: 600 }}>
+                변화율
+              </TableCell>
+              <TableCell align="right" sx={{ fontWeight: 600 }}>
+                거래대금
+              </TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
             {displayMarkets.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={5} align="center" sx={{ py: 4 }}>
-                  <Typography variant="body2" color="text.tertiary">
+                <TableCell colSpan={5} align="center" sx={{ py: 6 }}>
+                  <Typography
+                    variant="body1"
+                    color="text.tertiary"
+                    fontWeight={500}
+                  >
                     검색 결과가 없습니다
                   </Typography>
                 </TableCell>
@@ -191,51 +221,77 @@ function MarketList() {
                 return (
                   <TableRow
                     key={market.market}
-                    hover
                     sx={{
-                      cursor: 'pointer',
-                      '&:hover': {
-                        backgroundColor: 'action.hover',
+                      cursor: "pointer",
+                      transition: "all 0.2s ease",
+                      "&:hover": {
+                        bgcolor: favorite
+                          ? "rgba(255, 193, 7, 0.08)"
+                          : "action.hover",
                       },
                     }}
                     onClick={() => handleMarketClick(market.market)}
                   >
-                    <TableCell>
+                    <TableCell sx={{ py: 1.5 }}>
                       <IconButton
                         size="small"
                         onClick={(e) => {
                           e.stopPropagation();
                           toggleFavorite(market.market);
                         }}
+                        sx={{
+                          transition: "transform 0.2s ease",
+                          "&:hover": {
+                            transform: "scale(1.2)",
+                          },
+                        }}
                       >
                         {favorite ? (
-                          <StarIcon sx={{ color: 'warning.main' }} />
+                          <StarIcon
+                            sx={{ color: "warning.main", fontSize: 20 }}
+                          />
                         ) : (
-                          <StarBorderIcon />
+                          <StarBorderIcon sx={{ fontSize: 20 }} />
                         )}
                       </IconButton>
                     </TableCell>
-                    <TableCell>
+                    <TableCell sx={{ py: 1.5 }}>
                       <Box>
-                        <Typography variant="body2" fontWeight={600}>
+                        <Typography
+                          variant="body2"
+                          fontWeight={700}
+                          sx={{ mb: 0.5 }}
+                        >
                           {market.korean_name}
                         </Typography>
-                        <Typography variant="caption" color="text.tertiary">
-                          {market.market}
-                        </Typography>
-                        {market.market_warning !== 'NONE' && (
-                          <Chip
-                            label="유의"
-                            size="small"
-                            color="warning"
-                            sx={{ ml: 1, height: 20 }}
-                          />
-                        )}
+                        <Box
+                          sx={{ display: "flex", alignItems: "center", gap: 1 }}
+                        >
+                          <Typography
+                            variant="caption"
+                            color="text.tertiary"
+                            fontWeight={500}
+                          >
+                            {market.market.split("-")[1]}
+                          </Typography>
+                          {market.market_warning !== "NONE" && (
+                            <Chip
+                              label="유의"
+                              size="small"
+                              color="warning"
+                              sx={{
+                                height: 18,
+                                fontSize: "0.65rem",
+                                fontWeight: 600,
+                              }}
+                            />
+                          )}
+                        </Box>
                       </Box>
                     </TableCell>
-                    <TableCell align="right">
+                    <TableCell align="right" sx={{ py: 1.5 }}>
                       {ticker ? (
-                        <Typography variant="body2" fontWeight={500}>
+                        <Typography variant="body2" fontWeight={700}>
                           ₩{formatPrice(ticker.trade_price)}
                         </Typography>
                       ) : (
@@ -244,26 +300,24 @@ function MarketList() {
                         </Typography>
                       )}
                     </TableCell>
-                    <TableCell align="right">
+                    <TableCell align="right" sx={{ py: 1.5 }}>
                       {ticker ? (
-                        <Box>
-                          <Typography
-                            variant="body2"
-                            fontWeight={600}
-                            sx={{ color: getChangeColor(ticker.change) }}
-                          >
-                            {formatChangeRate(ticker.signed_change_rate)}
-                          </Typography>
-                        </Box>
+                        <Typography
+                          variant="body2"
+                          fontWeight={700}
+                          sx={{ color: getChangeColor(ticker.change) }}
+                        >
+                          {formatChangeRate(ticker.signed_change_rate)}
+                        </Typography>
                       ) : (
                         <Typography variant="body2" color="text.tertiary">
                           -
                         </Typography>
                       )}
                     </TableCell>
-                    <TableCell align="right">
+                    <TableCell align="right" sx={{ py: 1.5 }}>
                       {ticker ? (
-                        <Typography variant="body2">
+                        <Typography variant="body2" fontWeight={600}>
                           ₩{formatCompactNumber(ticker.acc_trade_price_24h)}
                         </Typography>
                       ) : (

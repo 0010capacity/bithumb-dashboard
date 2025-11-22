@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from "react";
 import {
   Box,
   Card,
@@ -11,9 +11,9 @@ import {
   TableRow,
   CircularProgress,
   Alert,
-} from '@mui/material';
-import { getOrderbook } from '../../services/publicApi';
-import { formatPrice, formatVolume } from '../../utils/apiHelpers';
+} from "@mui/material";
+import { getOrderbook } from "../../services/publicApi";
+import { formatPrice, formatVolume } from "../../utils/apiHelpers";
 
 function OrderBook({ market }) {
   const [orderbook, setOrderbook] = useState(null);
@@ -35,8 +35,8 @@ function OrderBook({ market }) {
           setOrderbook(data[0]);
         }
       } catch (err) {
-        console.error('호가 정보 조회 실패:', err);
-        setError('호가 정보를 불러오는데 실패했습니다.');
+        console.error("호가 정보 조회 실패:", err);
+        setError("호가 정보를 불러오는데 실패했습니다.");
       } finally {
         setLoading(false);
       }
@@ -63,7 +63,7 @@ function OrderBook({ market }) {
   if (loading && !orderbook) {
     return (
       <Card sx={{ p: 3 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
+        <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
           <CircularProgress size={32} />
         </Box>
       </Card>
@@ -92,7 +92,7 @@ function OrderBook({ market }) {
 
   // 최대 수량을 기준으로 바 차트 너비 계산
   const maxSize = Math.max(
-    ...units.map((u) => Math.max(u.ask_size, u.bid_size))
+    ...units.map((u) => Math.max(u.ask_size, u.bid_size)),
   );
 
   const getBarWidth = (size) => {
@@ -102,24 +102,46 @@ function OrderBook({ market }) {
 
   return (
     <Card>
-      <Box sx={{ p: 2, borderBottom: 1, borderColor: 'divider' }}>
-        <Typography variant="h6" fontWeight={600}>
+      <Box sx={{ p: 2.5, borderBottom: 1, borderColor: "divider" }}>
+        <Typography variant="h6" fontWeight={700} gutterBottom>
           호가
         </Typography>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 1 }}>
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: "1fr 1fr",
+            gap: 2,
+            mt: 2,
+            p: 2,
+            bgcolor: "background.default",
+            borderRadius: 1.5,
+          }}
+        >
           <Box>
-            <Typography variant="caption" color="text.tertiary">
+            <Typography
+              variant="caption"
+              color="text.tertiary"
+              display="block"
+              gutterBottom
+              fontWeight={500}
+            >
               매수 총 잔량
             </Typography>
-            <Typography variant="body2" fontWeight={600} color="success.main">
+            <Typography variant="body1" fontWeight={700} color="success.main">
               {formatVolume(orderbook.total_bid_size)}
             </Typography>
           </Box>
-          <Box sx={{ textAlign: 'right' }}>
-            <Typography variant="caption" color="text.tertiary">
+          <Box sx={{ textAlign: "right" }}>
+            <Typography
+              variant="caption"
+              color="text.tertiary"
+              display="block"
+              gutterBottom
+              fontWeight={500}
+            >
               매도 총 잔량
             </Typography>
-            <Typography variant="body2" fontWeight={600} color="error.main">
+            <Typography variant="body1" fontWeight={700} color="error.main">
               {formatVolume(orderbook.total_ask_size)}
             </Typography>
           </Box>
@@ -130,43 +152,53 @@ function OrderBook({ market }) {
         <Table size="small">
           <TableHead>
             <TableRow>
-              <TableCell align="left" width="30%">
-                매도 수량
+              <TableCell align="left" width="30%" sx={{ fontWeight: 600 }}>
+                매도량
               </TableCell>
-              <TableCell align="center" width="40%">
-                가격 (KRW)
+              <TableCell align="center" width="40%" sx={{ fontWeight: 600 }}>
+                가격
               </TableCell>
-              <TableCell align="right" width="30%">
-                매수 수량
+              <TableCell align="right" width="30%" sx={{ fontWeight: 600 }}>
+                매수량
               </TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
             {units.map((unit, index) => (
-              <TableRow key={index} hover>
+              <TableRow
+                key={index}
+                sx={{
+                  "&:hover": {
+                    bgcolor: "action.hover",
+                  },
+                }}
+              >
                 {/* 매도 */}
                 <TableCell
                   align="left"
                   sx={{
-                    position: 'relative',
-                    bgcolor: 'background.paper',
+                    position: "relative",
+                    bgcolor: "background.paper",
+                    py: 1.5,
                   }}
                 >
                   <Box
                     sx={{
-                      position: 'absolute',
+                      position: "absolute",
                       right: 0,
                       top: 0,
                       bottom: 0,
                       width: `${getBarWidth(unit.ask_size)}%`,
-                      bgcolor: 'error.main',
-                      opacity: 0.1,
+                      bgcolor: "error.main",
+                      opacity: 0.15,
                       zIndex: 0,
+                      transition: "width 0.2s ease",
                     }}
                   />
                   <Typography
                     variant="body2"
-                    sx={{ position: 'relative', zIndex: 1 }}
+                    fontWeight={600}
+                    sx={{ position: "relative", zIndex: 1 }}
                   >
                     {formatVolume(unit.ask_size)}
                   </Typography>
@@ -176,36 +208,44 @@ function OrderBook({ market }) {
                 <TableCell
                   align="center"
                   sx={{
-                    fontWeight: 600,
-                    color: unit.ask_price > unit.bid_price ? 'error.main' : 'success.main',
+                    fontWeight: 700,
+                    fontSize: "0.9rem",
+                    py: 1.5,
+                    color:
+                      unit.ask_price > unit.bid_price
+                        ? "error.main"
+                        : "success.main",
                   }}
                 >
-                  {formatPrice(unit.ask_price)}
+                  ₩{formatPrice(unit.ask_price)}
                 </TableCell>
 
                 {/* 매수 */}
                 <TableCell
                   align="right"
                   sx={{
-                    position: 'relative',
-                    bgcolor: 'background.paper',
+                    position: "relative",
+                    bgcolor: "background.paper",
+                    py: 1.5,
                   }}
                 >
                   <Box
                     sx={{
-                      position: 'absolute',
+                      position: "absolute",
                       left: 0,
                       top: 0,
                       bottom: 0,
                       width: `${getBarWidth(unit.bid_size)}%`,
-                      bgcolor: 'success.main',
-                      opacity: 0.1,
+                      bgcolor: "success.main",
+                      opacity: 0.15,
                       zIndex: 0,
+                      transition: "width 0.2s ease",
                     }}
                   />
                   <Typography
                     variant="body2"
-                    sx={{ position: 'relative', zIndex: 1 }}
+                    fontWeight={600}
+                    sx={{ position: "relative", zIndex: 1 }}
                   >
                     {formatVolume(unit.bid_size)}
                   </Typography>

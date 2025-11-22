@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, Suspense, lazy } from "react";
 import {
   BrowserRouter as Router,
   Routes,
@@ -8,14 +8,31 @@ import {
 import { ThemeProvider } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
 import Box from "@mui/material/Box";
+import CircularProgress from "@mui/material/CircularProgress";
 import theme from "./theme/theme";
 import Layout from "./components/common/Layout";
-import Dashboard from "./pages/Dashboard";
-import Trading from "./pages/Trading";
-import Portfolio from "./pages/Portfolio";
-import Settings from "./pages/Settings";
 import useApiKeyStore from "./store/apiKeyStore";
 import useMarketStore from "./store/marketStore";
+
+// Lazy load page components
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Trading = lazy(() => import("./pages/Trading"));
+const Portfolio = lazy(() => import("./pages/Portfolio"));
+const Settings = lazy(() => import("./pages/Settings"));
+
+// Loading fallback component
+const LoadingFallback = () => (
+  <Box
+    sx={{
+      display: "flex",
+      justifyContent: "center",
+      alignItems: "center",
+      minHeight: "100vh",
+    }}
+  >
+    <CircularProgress />
+  </Box>
+);
 
 function App() {
   const { initialize: initializeApiKeys } = useApiKeyStore();

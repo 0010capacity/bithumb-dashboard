@@ -18,6 +18,10 @@ export const getAccounts = async () => {
       throw new Error("API 키가 설정되지 않았습니다.");
     }
 
+    console.log(
+      `[getAccounts] Access Key: ${accessKey.substring(0, 5)}***, Secret Key Length: ${secretKey.length}`,
+    );
+
     const data = await privateApi.get(
       PRIVATE_API.ACCOUNTS,
       accessKey,
@@ -67,9 +71,9 @@ export const getOrder = async (uuid) => {
       throw new Error("API 키가 설정되지 않았습니다.");
     }
 
-    const data = await privateApi.get(PRIVATE_API.ORDER, accessKey, secretKey, {
-      uuid,
-    });
+    // 개별 주문 조회는 GET /v1/orders/{uuid} 형식
+    const endpoint = `${PRIVATE_API.ORDERS}/${uuid}`;
+    const data = await privateApi.get(endpoint, accessKey, secretKey);
     return data;
   } catch (error) {
     console.error("주문 조회 실패:", error);
@@ -88,6 +92,10 @@ export const getOrders = async (options = {}) => {
     if (!accessKey || !secretKey) {
       throw new Error("API 키가 설정되지 않았습니다.");
     }
+
+    console.log(
+      `[getOrders] Access Key: ${accessKey.substring(0, 5)}***, Secret Key Length: ${secretKey.length}`,
+    );
 
     const {
       market,
@@ -111,6 +119,8 @@ export const getOrders = async (options = {}) => {
     if (states) params.states = states;
     if (uuids) params.uuids = uuids;
     if (identifiers) params.identifiers = identifiers;
+
+    console.log(`[getOrders] Params:`, params);
 
     const data = await privateApi.get(
       PRIVATE_API.ORDERS,
@@ -167,7 +177,7 @@ export const createOrder = async (orderParams) => {
     }
 
     const data = await privateApi.post(
-      PRIVATE_API.ORDER,
+      PRIVATE_API.ORDERS,
       accessKey,
       secretKey,
       orderParams,
@@ -195,12 +205,9 @@ export const cancelOrder = async (uuid) => {
       throw new Error("주문 UUID가 필요합니다.");
     }
 
-    const data = await privateApi.delete(
-      PRIVATE_API.ORDER_CANCEL,
-      accessKey,
-      secretKey,
-      { uuid },
-    );
+    // 주문 취소는 DELETE /v1/orders/{uuid} 형식
+    const endpoint = `${PRIVATE_API.ORDER_CANCEL}/${uuid}`;
+    const data = await privateApi.delete(endpoint, accessKey, secretKey);
     return data;
   } catch (error) {
     console.error("주문 취소 실패:", error);

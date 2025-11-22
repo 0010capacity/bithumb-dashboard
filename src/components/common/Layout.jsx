@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useState } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import {
   AppBar,
   Box,
@@ -14,27 +14,31 @@ import {
   Typography,
   useMediaQuery,
   useTheme,
-} from '@mui/material';
-import MenuIcon from '@mui/icons-material/Menu';
-import DashboardIcon from '@mui/icons-material/Dashboard';
-import TrendingUpIcon from '@mui/icons-material/TrendingUp';
-import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet';
-import SettingsIcon from '@mui/icons-material/Settings';
+} from "@mui/material";
+import MenuIcon from "@mui/icons-material/Menu";
+import DashboardIcon from "@mui/icons-material/Dashboard";
+import TrendingUpIcon from "@mui/icons-material/TrendingUp";
+import AccountBalanceWalletIcon from "@mui/icons-material/AccountBalanceWallet";
+import SettingsIcon from "@mui/icons-material/Settings";
 
 const drawerWidth = 240;
 
 const menuItems = [
-  { text: '대시보드', icon: <DashboardIcon />, path: '/' },
-  { text: '거래', icon: <TrendingUpIcon />, path: '/trading' },
-  { text: '포트폴리오', icon: <AccountBalanceWalletIcon />, path: '/portfolio' },
-  { text: '설정', icon: <SettingsIcon />, path: '/settings' },
+  { text: "대시보드", icon: <DashboardIcon />, path: "/" },
+  { text: "거래", icon: <TrendingUpIcon />, path: "/trading" },
+  {
+    text: "포트폴리오",
+    icon: <AccountBalanceWalletIcon />,
+    path: "/portfolio",
+  },
+  { text: "설정", icon: <SettingsIcon />, path: "/settings" },
 ];
 
 function Layout({ children }) {
   const theme = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
-  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const handleDrawerToggle = () => {
@@ -51,7 +55,12 @@ function Layout({ children }) {
   const drawer = (
     <Box>
       <Toolbar>
-        <Typography variant="h6" noWrap component="div" sx={{ fontWeight: 600 }}>
+        <Typography
+          variant="h6"
+          noWrap
+          component="div"
+          sx={{ fontWeight: 600 }}
+        >
           Bithumb
         </Typography>
       </Toolbar>
@@ -62,15 +71,22 @@ function Layout({ children }) {
               selected={location.pathname === item.path}
               onClick={() => handleNavigation(item.path)}
               sx={{
-                '&.Mui-selected': {
-                  backgroundColor: 'primary.main',
-                  '&:hover': {
-                    backgroundColor: 'primary.dark',
+                "&.Mui-selected": {
+                  backgroundColor: "primary.main",
+                  "&:hover": {
+                    backgroundColor: "primary.dark",
                   },
                 },
               }}
             >
-              <ListItemIcon sx={{ color: location.pathname === item.path ? 'inherit' : 'text.secondary' }}>
+              <ListItemIcon
+                sx={{
+                  color:
+                    location.pathname === item.path
+                      ? "inherit"
+                      : "text.secondary",
+                }}
+              >
                 {item.icon}
               </ListItemIcon>
               <ListItemText primary={item.text} />
@@ -82,13 +98,14 @@ function Layout({ children }) {
   );
 
   return (
-    <Box sx={{ display: 'flex', width: '100%' }}>
+    <Box sx={{ display: "flex", width: "100%" }}>
       <AppBar
         position="fixed"
         sx={{
           width: { md: `calc(100% - ${drawerWidth}px)` },
           ml: { md: `${drawerWidth}px` },
-          boxShadow: 'none',
+          boxShadow: "none",
+          borderRadius: 0,
         }}
       >
         <Toolbar>
@@ -97,12 +114,18 @@ function Layout({ children }) {
             aria-label="open drawer"
             edge="start"
             onClick={handleDrawerToggle}
-            sx={{ mr: 2, display: { md: 'none' } }}
+            sx={{ mr: 2, display: { md: "none" } }}
           >
             <MenuIcon />
           </IconButton>
-          <Typography variant="h6" noWrap component="div" sx={{ fontWeight: 600 }}>
-            {menuItems.find((item) => item.path === location.pathname)?.text || 'Bithumb Dashboard'}
+          <Typography
+            variant="h6"
+            noWrap
+            component="div"
+            sx={{ fontWeight: 600 }}
+          >
+            {menuItems.find((item) => item.path === location.pathname)?.text ||
+              "Bithumb Dashboard"}
           </Typography>
         </Toolbar>
       </AppBar>
@@ -119,10 +142,11 @@ function Layout({ children }) {
             keepMounted: true,
           }}
           sx={{
-            display: { xs: 'block', md: 'none' },
-            '& .MuiDrawer-paper': {
-              boxSizing: 'border-box',
+            display: { xs: "block", md: "none" },
+            "& .MuiDrawer-paper": {
+              boxSizing: "border-box",
               width: drawerWidth,
+              borderRadius: 0,
             },
           }}
         >
@@ -131,10 +155,11 @@ function Layout({ children }) {
         <Drawer
           variant="permanent"
           sx={{
-            display: { xs: 'none', md: 'block' },
-            '& .MuiDrawer-paper': {
-              boxSizing: 'border-box',
+            display: { xs: "none", md: "block" },
+            "& .MuiDrawer-paper": {
+              boxSizing: "border-box",
               width: drawerWidth,
+              borderRadius: 0,
             },
           }}
           open
@@ -149,8 +174,8 @@ function Layout({ children }) {
           flexGrow: 1,
           p: 3,
           width: { md: `calc(100% - ${drawerWidth}px)` },
-          minHeight: '100vh',
-          backgroundColor: 'background.default',
+          minHeight: "100vh",
+          backgroundColor: "background.default",
         }}
       >
         <Toolbar />
