@@ -12,11 +12,15 @@ import {
   Chip,
   CircularProgress,
   Alert,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
 import { getTradesTicks } from "../../services/publicApi";
 import { formatPrice, formatVolume, formatTime } from "../../utils/apiHelpers";
 
 function TradeHistory({ market, limit = 30 }) {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
   const [trades, setTrades] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -89,8 +93,14 @@ function TradeHistory({ market, limit = 30 }) {
 
   return (
     <Card>
-      <Box sx={{ p: 2.5, borderBottom: 1, borderColor: "divider" }}>
-        <Typography variant="h6" fontWeight={700} gutterBottom>
+      <Box
+        sx={{ p: { xs: 2, md: 2.5 }, borderBottom: 1, borderColor: "divider" }}
+      >
+        <Typography
+          variant={{ xs: "body1", md: "h6" }}
+          fontWeight={700}
+          gutterBottom
+        >
           체결 내역
         </Typography>
         <Typography variant="caption" color="text.tertiary" fontWeight={500}>
@@ -98,20 +108,47 @@ function TradeHistory({ market, limit = 30 }) {
         </Typography>
       </Box>
 
-      <TableContainer sx={{ maxHeight: 600 }}>
+      <TableContainer sx={{ maxHeight: { xs: 400, md: 600 } }}>
         <Table size="small" stickyHeader>
           <TableHead>
             <TableRow>
-              <TableCell width="25%" sx={{ fontWeight: 600 }}>
+              <TableCell
+                width={isMobile ? "30%" : "25%"}
+                sx={{
+                  fontWeight: 600,
+                  fontSize: { xs: "0.75rem", md: "0.875rem" },
+                }}
+              >
                 시간
               </TableCell>
-              <TableCell align="right" width="35%" sx={{ fontWeight: 600 }}>
+              <TableCell
+                align="right"
+                width={isMobile ? "35%" : "35%"}
+                sx={{
+                  fontWeight: 600,
+                  fontSize: { xs: "0.75rem", md: "0.875rem" },
+                }}
+              >
                 가격
               </TableCell>
-              <TableCell align="right" width="30%" sx={{ fontWeight: 600 }}>
+              <TableCell
+                align="right"
+                width={isMobile ? "25%" : "30%"}
+                sx={{
+                  fontWeight: 600,
+                  fontSize: { xs: "0.75rem", md: "0.875rem" },
+                }}
+              >
                 수량
               </TableCell>
-              <TableCell align="center" width="10%" sx={{ fontWeight: 600 }}>
+              <TableCell
+                align="center"
+                width={isMobile ? "10%" : "10%"}
+                sx={{
+                  fontWeight: 600,
+                  fontSize: { xs: "0.75rem", md: "0.875rem" },
+                }}
+              >
                 구분
               </TableCell>
             </TableRow>
@@ -133,37 +170,60 @@ function TradeHistory({ market, limit = 30 }) {
                     },
                   }}
                 >
-                  <TableCell sx={{ py: 1.5 }}>
+                  <TableCell
+                    sx={{ py: { xs: 1, md: 1.5 }, px: { xs: 1, md: 2 } }}
+                  >
                     <Typography
                       variant="body2"
                       color="text.tertiary"
                       fontWeight={500}
+                      sx={{ fontSize: { xs: "0.7rem", md: "0.875rem" } }}
                     >
                       {formatTime(trade.timestamp)}
                     </Typography>
                   </TableCell>
-                  <TableCell align="right" sx={{ py: 1.5 }}>
-                    <Typography variant="body2" fontWeight={700} sx={{ color }}>
+                  <TableCell
+                    align="right"
+                    sx={{ py: { xs: 1, md: 1.5 }, px: { xs: 0.5, md: 2 } }}
+                  >
+                    <Typography
+                      variant="body2"
+                      fontWeight={700}
+                      sx={{
+                        color,
+                        fontSize: { xs: "0.75rem", md: "0.875rem" },
+                      }}
+                    >
                       ₩{formatPrice(trade.trade_price)}
                     </Typography>
                   </TableCell>
-                  <TableCell align="right" sx={{ py: 1.5 }}>
-                    <Typography variant="body2" fontWeight={600}>
+                  <TableCell
+                    align="right"
+                    sx={{ py: { xs: 1, md: 1.5 }, px: { xs: 0.5, md: 2 } }}
+                  >
+                    <Typography
+                      variant="body2"
+                      fontWeight={600}
+                      sx={{ fontSize: { xs: "0.75rem", md: "0.875rem" } }}
+                    >
                       {formatVolume(trade.trade_volume)}
                     </Typography>
                   </TableCell>
-                  <TableCell align="center" sx={{ py: 1.5 }}>
+                  <TableCell
+                    align="center"
+                    sx={{ py: { xs: 1, md: 1.5 }, px: { xs: 0.5, md: 2 } }}
+                  >
                     <Box
                       sx={{
                         display: "inline-block",
-                        px: 1,
+                        px: { xs: 0.5, md: 1 },
                         py: 0.5,
                         borderRadius: 1,
                         bgcolor: color,
                         color: "white",
-                        fontSize: "0.7rem",
+                        fontSize: { xs: "0.65rem", md: "0.7rem" },
                         fontWeight: 700,
-                        minWidth: 36,
+                        minWidth: { xs: 28, md: 36 },
                       }}
                     >
                       {isBuy ? "매수" : "매도"}

@@ -10,6 +10,8 @@ import {
   LinearProgress,
   IconButton,
   Tooltip,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import TrendingUpIcon from "@mui/icons-material/TrendingUp";
@@ -34,6 +36,8 @@ import {
 } from "../utils/apiHelpers";
 
 function Dashboard() {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -123,21 +127,29 @@ function Dashboard() {
     .slice(0, 6);
 
   return (
-    <Box sx={{ pb: 4 }}>
+    <Box sx={{ pb: { xs: 3, md: 4 } }}>
       {/* 헤더 */}
       <Box
         sx={{
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          mb: 4,
+          mb: { xs: 3, md: 4 },
         }}
       >
         <Box>
-          <Typography variant="h4" fontWeight={800} gutterBottom>
+          <Typography
+            variant={{ xs: "h5", md: "h4" }}
+            fontWeight={800}
+            gutterBottom
+          >
             대시보드
           </Typography>
-          <Typography variant="body2" color="text.tertiary">
+          <Typography
+            variant="body2"
+            color="text.tertiary"
+            sx={{ display: { xs: "none", sm: "block" } }}
+          >
             실시간 시장 정보와 포트폴리오 요약
           </Typography>
         </Box>
@@ -174,14 +186,14 @@ function Dashboard() {
             sm: "repeat(2, 1fr)",
             lg: "repeat(4, 1fr)",
           },
-          gap: 3,
-          mb: 4,
+          gap: { xs: 2, md: 3 },
+          mb: { xs: 3, md: 4 },
         }}
       >
         {/* 총 자산 카드 */}
         <Card
           sx={{
-            p: 3,
+            p: { xs: 2, md: 3 },
             background: hasKeys()
               ? "linear-gradient(135deg, rgba(33, 150, 243, 0.1) 0%, rgba(33, 150, 243, 0.05) 100%)"
               : "background.paper",
@@ -223,7 +235,11 @@ function Dashboard() {
           {loading ? (
             <Skeleton variant="text" width="70%" height={48} />
           ) : (
-            <Typography variant="h4" fontWeight={800} gutterBottom>
+            <Typography
+              variant={{ xs: "h5", md: "h4" }}
+              fontWeight={800}
+              gutterBottom
+            >
               {hasKeys() ? formatKRW(totalAssetValue) : "₩0"}
             </Typography>
           )}
@@ -265,7 +281,7 @@ function Dashboard() {
         {/* 상장 코인 카드 */}
         <Card
           sx={{
-            p: 3,
+            p: { xs: 2, md: 3 },
             background:
               "linear-gradient(135deg, rgba(76, 175, 80, 0.1) 0%, rgba(76, 175, 80, 0.05) 100%)",
             border: "1px solid",
@@ -297,7 +313,11 @@ function Dashboard() {
           {loading ? (
             <Skeleton variant="text" width="50%" height={48} />
           ) : (
-            <Typography variant="h4" fontWeight={800} gutterBottom>
+            <Typography
+              variant={{ xs: "h5", md: "h4" }}
+              fontWeight={800}
+              gutterBottom
+            >
               {marketStats.totalMarkets}
             </Typography>
           )}
@@ -309,7 +329,7 @@ function Dashboard() {
         {/* 상승 종목 카드 */}
         <Card
           sx={{
-            p: 3,
+            p: { xs: 2, md: 3 },
             background:
               "linear-gradient(135deg, rgba(76, 175, 80, 0.15) 0%, rgba(76, 175, 80, 0.05) 100%)",
             border: "1px solid",
@@ -346,7 +366,7 @@ function Dashboard() {
         {/* 하락 종목 카드 */}
         <Card
           sx={{
-            p: 3,
+            p: { xs: 2, md: 3 },
             background:
               "linear-gradient(135deg, rgba(244, 67, 54, 0.15) 0%, rgba(244, 67, 54, 0.05) 100%)",
             border: "1px solid",
@@ -401,8 +421,8 @@ function Dashboard() {
       {!hasKeys() && (
         <Card
           sx={{
-            p: 4,
-            mb: 4,
+            p: { xs: 2, md: 3 },
+            mb: { xs: 3, md: 4 },
             background:
               "linear-gradient(135deg, rgba(33, 150, 243, 0.15) 0%, rgba(33, 150, 243, 0.05) 100%)",
             border: "2px solid",
@@ -487,7 +507,7 @@ function Dashboard() {
                 sm: "repeat(3, 1fr)",
                 md: "repeat(6, 1fr)",
               },
-              gap: 2,
+              gap: { xs: 1.5, md: 2 },
             }}
           >
             {favoriteCoins.map((market) => {
@@ -544,11 +564,12 @@ function Dashboard() {
       )}
 
       {/* 상위 상승/하락 종목 */}
+      {/* 상위 거래 종목 */}
       <Box
         sx={{
           display: "grid",
           gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
-          gap: 3,
+          gap: { xs: 2, md: 3 },
         }}
       >
         {/* 상위 상승 */}

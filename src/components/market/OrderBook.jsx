@@ -11,11 +11,15 @@ import {
   TableRow,
   CircularProgress,
   Alert,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
 import { getOrderbook } from "../../services/publicApi";
 import { formatPrice, formatVolume } from "../../utils/apiHelpers";
 
 function OrderBook({ market }) {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
   const [orderbook, setOrderbook] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -102,17 +106,23 @@ function OrderBook({ market }) {
 
   return (
     <Card>
-      <Box sx={{ p: 2.5, borderBottom: 1, borderColor: "divider" }}>
-        <Typography variant="h6" fontWeight={700} gutterBottom>
+      <Box
+        sx={{ p: { xs: 2, md: 2.5 }, borderBottom: 1, borderColor: "divider" }}
+      >
+        <Typography
+          variant={{ xs: "body1", md: "h6" }}
+          fontWeight={700}
+          gutterBottom
+        >
           호가
         </Typography>
         <Box
           sx={{
             display: "grid",
             gridTemplateColumns: "1fr 1fr",
-            gap: 2,
+            gap: { xs: 1.5, md: 2 },
             mt: 2,
-            p: 2,
+            p: { xs: 1.5, md: 2 },
             bgcolor: "background.default",
             borderRadius: 1.5,
           }}
@@ -127,7 +137,11 @@ function OrderBook({ market }) {
             >
               매수 총 잔량
             </Typography>
-            <Typography variant="body1" fontWeight={700} color="success.main">
+            <Typography
+              variant={{ xs: "body2", md: "body1" }}
+              fontWeight={700}
+              color="success.main"
+            >
               {formatVolume(orderbook.total_bid_size)}
             </Typography>
           </Box>
@@ -141,24 +155,49 @@ function OrderBook({ market }) {
             >
               매도 총 잔량
             </Typography>
-            <Typography variant="body1" fontWeight={700} color="error.main">
+            <Typography
+              variant={{ xs: "body2", md: "body1" }}
+              fontWeight={700}
+              color="error.main"
+            >
               {formatVolume(orderbook.total_ask_size)}
             </Typography>
           </Box>
         </Box>
       </Box>
 
-      <TableContainer sx={{ maxHeight: 600 }}>
+      <TableContainer sx={{ maxHeight: { xs: 400, md: 600 } }}>
         <Table size="small">
           <TableHead>
             <TableRow>
-              <TableCell align="left" width="30%" sx={{ fontWeight: 600 }}>
+              <TableCell
+                align="left"
+                width="30%"
+                sx={{
+                  fontWeight: 600,
+                  fontSize: { xs: "0.75rem", md: "0.875rem" },
+                }}
+              >
                 매도량
               </TableCell>
-              <TableCell align="center" width="40%" sx={{ fontWeight: 600 }}>
+              <TableCell
+                align="center"
+                width="40%"
+                sx={{
+                  fontWeight: 600,
+                  fontSize: { xs: "0.75rem", md: "0.875rem" },
+                }}
+              >
                 가격
               </TableCell>
-              <TableCell align="right" width="30%" sx={{ fontWeight: 600 }}>
+              <TableCell
+                align="right"
+                width="30%"
+                sx={{
+                  fontWeight: 600,
+                  fontSize: { xs: "0.75rem", md: "0.875rem" },
+                }}
+              >
                 매수량
               </TableCell>
             </TableRow>
@@ -179,7 +218,8 @@ function OrderBook({ market }) {
                   sx={{
                     position: "relative",
                     bgcolor: "background.paper",
-                    py: 1.5,
+                    py: { xs: 1, md: 1.5 },
+                    px: { xs: 1, md: 2 },
                   }}
                 >
                   <Box
@@ -198,7 +238,11 @@ function OrderBook({ market }) {
                   <Typography
                     variant="body2"
                     fontWeight={600}
-                    sx={{ position: "relative", zIndex: 1 }}
+                    sx={{
+                      position: "relative",
+                      zIndex: 1,
+                      fontSize: { xs: "0.75rem", md: "0.875rem" },
+                    }}
                   >
                     {formatVolume(unit.ask_size)}
                   </Typography>
@@ -209,8 +253,9 @@ function OrderBook({ market }) {
                   align="center"
                   sx={{
                     fontWeight: 700,
-                    fontSize: "0.9rem",
-                    py: 1.5,
+                    fontSize: { xs: "0.75rem", md: "0.9rem" },
+                    py: { xs: 1, md: 1.5 },
+                    px: { xs: 0.5, md: 2 },
                     color:
                       unit.ask_price > unit.bid_price
                         ? "error.main"
@@ -226,7 +271,8 @@ function OrderBook({ market }) {
                   sx={{
                     position: "relative",
                     bgcolor: "background.paper",
-                    py: 1.5,
+                    py: { xs: 1, md: 1.5 },
+                    px: { xs: 1, md: 2 },
                   }}
                 >
                   <Box
@@ -245,7 +291,11 @@ function OrderBook({ market }) {
                   <Typography
                     variant="body2"
                     fontWeight={600}
-                    sx={{ position: "relative", zIndex: 1 }}
+                    sx={{
+                      position: "relative",
+                      zIndex: 1,
+                      fontSize: { xs: "0.75rem", md: "0.875rem" },
+                    }}
                   >
                     {formatVolume(unit.bid_size)}
                   </Typography>

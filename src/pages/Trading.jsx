@@ -1,5 +1,16 @@
 import { useState, useEffect } from "react";
-import { Box, Typography, Alert, Fab, Badge, Zoom } from "@mui/material";
+import {
+  Box,
+  Typography,
+  Alert,
+  Fab,
+  Badge,
+  Zoom,
+  useMediaQuery,
+  useTheme,
+  SpeedDial,
+  SpeedDialAction,
+} from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import AddIcon from "@mui/icons-material/Add";
 import TrendingUpIcon from "@mui/icons-material/TrendingUp";
@@ -16,6 +27,8 @@ import { getAccounts } from "../services/privateApi";
 import { getTicker } from "../services/publicApi";
 
 function Trading() {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
   const navigate = useNavigate();
   const { hasKeys } = useApiKeyStore();
   const { selectedMarket, markets, tickers } = useMarketStore();
@@ -24,6 +37,7 @@ function Trading() {
 
   const [orderDrawerOpen, setOrderDrawerOpen] = useState(false);
   const [quickOrderType, setQuickOrderType] = useState("buy"); // 'buy' or 'sell'
+  const [speedDialOpen, setSpeedDialOpen] = useState(false);
 
   // 선택된 마켓 정보
   const currentMarket = markets.find((m) => m.market === selectedMarket);
@@ -91,21 +105,23 @@ function Trading() {
   };
 
   return (
-    <Box sx={{ pb: 10 }}>
+    <Box sx={{ pb: { xs: 10, md: 4 } }}>
       <Box
         sx={{
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          mb: 3,
+          mb: { xs: 2, md: 3 },
         }}
       >
-        <Typography variant="h4" sx={{ fontWeight: 600 }}>
-          거래
-        </Typography>
+        <Box>
+          <Typography variant={{ xs: "h5", md: "h4" }} sx={{ fontWeight: 600 }}>
+            거래
+          </Typography>
+        </Box>
 
-        {/* 빠른 주문 버튼 (상단) */}
-        {selectedMarket && hasKeys() && (
+        {/* 빠른 주문 버튼 (데스크톱만 표시) */}
+        {!isMobile && selectedMarket && hasKeys() && (
           <Box sx={{ display: "flex", gap: 1 }}>
             <Fab
               variant="extended"
@@ -174,10 +190,10 @@ function Trading() {
           display: "grid",
           gridTemplateColumns: {
             xs: "1fr",
-            md: "400px 1fr",
+            md: "380px 1fr",
             lg: "450px 1fr",
           },
-          gap: 3,
+          gap: { xs: 2, md: 3 },
         }}
       >
         {/* 왼쪽: 마켓 리스트 */}
@@ -193,7 +209,7 @@ function Trading() {
               xs: "1fr",
               lg: "1fr 1fr",
             },
-            gap: 3,
+            gap: { xs: 2, md: 3 },
           }}
         >
           {/* 상단: 가격 카드 */}
@@ -203,7 +219,7 @@ function Trading() {
             ) : (
               <Box
                 sx={{
-                  p: 8,
+                  p: { xs: 4, md: 8 },
                   textAlign: "center",
                   border: "2px dashed",
                   borderColor: "divider",
@@ -211,10 +227,19 @@ function Trading() {
                   bgcolor: "background.paper",
                 }}
               >
-                <Typography variant="h6" color="text.tertiary" gutterBottom>
+                <Typography
+                  variant={{ xs: "body1", md: "h6" }}
+                  color="text.tertiary"
+                  gutterBottom
+                  fontWeight={600}
+                >
                   거래할 코인을 선택해주세요
                 </Typography>
-                <Typography variant="body2" color="text.tertiary">
+                <Typography
+                  variant="body2"
+                  color="text.tertiary"
+                  sx={{ display: { xs: "none", md: "block" } }}
+                >
                   왼쪽 목록에서 코인을 클릭하면 상세 정보와 주문이 가능합니다
                 </Typography>
               </Box>
@@ -233,26 +258,109 @@ function Trading() {
         </Box>
       </Box>
 
-      {/* 플로팅 주문 버튼 (하단 우측) */}
+      {/* 플로팅 주문 버튼 */}
       {selectedMarket && hasKeys() && (
-        <Zoom in={true}>
-          <Fab
-            color="primary"
-            aria-label="quick-order"
-            onClick={() => handleQuickOrder("buy")}
-            sx={{
-              position: "fixed",
-              bottom: 32,
-              right: 32,
-              width: 64,
-              height: 64,
-              zIndex: 1000,
-              boxShadow: 4,
-            }}
-          >
-            <AddIcon sx={{ fontSize: 32 }} />
-          </Fab>
-        </Zoom>
+        <>
+          {/* 데스크톱: 단일 플로팅 버튼 */}
+          {!isMobile && (
+            <Zoom in={true}>
+              <Fab
+                color="primary"
+                aria-label="quick-order"
+                onClick={() => handleQuickOrder("buy")}
+                sx={{
+                  position: "fixed",
+                  bottom: 32,
+                  right: 32,
+                  width: 64,
+                  height: 64,
+                  zIndex: 1000,
+                  boxShadow: 4,
+                }}
+              >
+                <AddIcon sx={{ fontSize: 32 }} />
+              </Fab>
+            </Zoom>
+          )}
+
+          {/* 모바일: SpeedDial로 매수/매도 구분 */}
+          {isMobile && (
+            <SpeedDial
+              ariaLabel="주문"
+              sx={{
+                position: "fixed",
+                bottom: 24,
+                right: 24,
+                zIndex: 1000,
+                "& .MuiSpeedDial-fab": {
+                  width: 56,
+                  height: 56,
+                  bgcolor: "primary.main",
+                  "&:hover": {
+                    bgcolor: "primary.dark",
+                  },
+                },
+              }}
+              icon={<AddIcon />}
+              open={speedDialOpen}
+              onOpen={() => setSpeedDialOpen(true)}
+              onClose={() => setSpeedDialOpen(false)}
+            >
+              <SpeedDialAction
+                icon={<TrendingUpIcon />}
+                tooltipTitle="매수"
+                onClick={() => {
+                  handleQuickOrder("buy");
+                  setSpeedDialOpen(false);
+                }}
+                sx={{
+                  bgcolor: "success.main",
+                  color: "white",
+                  "&:hover": {
+                    bgcolor: "success.dark",
+                  },
+                  width: 48,
+                  height: 48,
+                }}
+                FabProps={{
+                  sx: {
+                    bgcolor: "success.main",
+                    color: "white",
+                    "&:hover": {
+                      bgcolor: "success.dark",
+                    },
+                  },
+                }}
+              />
+              <SpeedDialAction
+                icon={<TrendingDownIcon />}
+                tooltipTitle="매도"
+                onClick={() => {
+                  handleQuickOrder("sell");
+                  setSpeedDialOpen(false);
+                }}
+                sx={{
+                  bgcolor: "error.main",
+                  color: "white",
+                  "&:hover": {
+                    bgcolor: "error.dark",
+                  },
+                  width: 48,
+                  height: 48,
+                }}
+                FabProps={{
+                  sx: {
+                    bgcolor: "error.main",
+                    color: "white",
+                    "&:hover": {
+                      bgcolor: "error.dark",
+                    },
+                  },
+                }}
+              />
+            </SpeedDial>
+          )}
+        </>
       )}
 
       {/* 주문 패널 (Drawer) */}

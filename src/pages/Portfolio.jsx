@@ -18,6 +18,8 @@ import {
   Tooltip,
   LinearProgress,
   Divider,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import RefreshIcon from "@mui/icons-material/Refresh";
@@ -41,6 +43,8 @@ import {
 } from "../utils/apiHelpers";
 
 function Portfolio() {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
   const navigate = useNavigate();
   const { hasKeys } = useApiKeyStore();
   const {
@@ -131,12 +135,15 @@ function Portfolio() {
   if (!hasKeys()) {
     return (
       <Box>
-        <Typography variant="h4" sx={{ mb: 3, fontWeight: 800 }}>
+        <Typography
+          variant={{ xs: "h5", md: "h4" }}
+          sx={{ mb: { xs: 2, md: 3 }, fontWeight: 800 }}
+        >
           포트폴리오
         </Typography>
         <Card
           sx={{
-            p: 6,
+            p: { xs: 3, md: 6 },
             textAlign: "center",
             background:
               "linear-gradient(135deg, rgba(33, 150, 243, 0.15) 0%, rgba(33, 150, 243, 0.05) 100%)",
@@ -152,9 +159,12 @@ function Portfolio() {
           onClick={() => navigate("/settings")}
         >
           <AccountBalanceWalletIcon
-            sx={{ fontSize: 64, color: "primary.main", mb: 2 }}
+            sx={{ fontSize: { xs: 48, md: 64 }, color: "primary.main", mb: 2 }}
           />
-          <Typography variant="h6" sx={{ mb: 2, fontWeight: 700 }}>
+          <Typography
+            variant={{ xs: "body1", md: "h6" }}
+            sx={{ mb: 2, fontWeight: 700 }}
+          >
             API 키를 설정해주세요
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
@@ -176,10 +186,13 @@ function Portfolio() {
   if (isLoading && accounts.length === 0) {
     return (
       <Box>
-        <Typography variant="h4" sx={{ mb: 3, fontWeight: 800 }}>
+        <Typography
+          variant={{ xs: "h5", md: "h4" }}
+          sx={{ mb: { xs: 2, md: 3 }, fontWeight: 800 }}
+        >
           포트폴리오
         </Typography>
-        <Card sx={{ p: 6 }}>
+        <Card sx={{ p: { xs: 3, md: 6 } }}>
           <Box
             sx={{
               display: "flex",
@@ -204,21 +217,29 @@ function Portfolio() {
   }
 
   return (
-    <Box sx={{ pb: 4 }}>
+    <Box sx={{ pb: { xs: 3, md: 4 } }}>
       {/* 헤더 */}
       <Box
         sx={{
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          mb: 4,
+          mb: { xs: 3, md: 4 },
         }}
       >
         <Box>
-          <Typography variant="h4" fontWeight={800} gutterBottom>
+          <Typography
+            variant={{ xs: "h5", md: "h4" }}
+            fontWeight={800}
+            gutterBottom
+          >
             포트폴리오
           </Typography>
-          <Typography variant="body2" color="text.tertiary">
+          <Typography
+            variant="body2"
+            color="text.tertiary"
+            sx={{ display: { xs: "none", sm: "block" } }}
+          >
             내 자산 현황 및 수익률
           </Typography>
         </Box>
@@ -245,7 +266,7 @@ function Portfolio() {
       </Box>
 
       {error && (
-        <Alert severity="error" sx={{ mb: 3 }}>
+        <Alert severity="error" sx={{ mb: { xs: 2, md: 3 } }}>
           {error}
         </Alert>
       )}
@@ -255,8 +276,8 @@ function Portfolio() {
         sx={{
           display: "grid",
           gridTemplateColumns: { xs: "1fr", md: "2fr 1fr" },
-          gap: 3,
-          mb: 4,
+          gap: { xs: 2, md: 3 },
+          mb: { xs: 3, md: 4 },
         }}
       >
         {/* 총 자산 대형 카드 */}
@@ -285,19 +306,29 @@ function Portfolio() {
               opacity: 0.1,
             }}
           />
-          <Box sx={{ display: "flex", alignItems: "center", mb: 2 }}>
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              mb: { xs: 1.5, md: 2 },
+            }}
+          >
             <AccountBalanceWalletIcon
               sx={{
-                fontSize: 32,
-                color: totalProfit >= 0 ? "success.main" : "error.main",
-                mr: 2,
+                fontSize: { xs: 24, md: 28 },
+                color: "primary.main",
+                mr: 1.5,
               }}
             />
-            <Typography variant="h6" color="text.tertiary" fontWeight={700}>
+            <Typography variant="body2" color="text.tertiary" fontWeight={600}>
               총 자산 가치
             </Typography>
           </Box>
-          <Typography variant="h2" fontWeight={900} gutterBottom>
+          <Typography
+            variant={{ xs: "h4", md: "h3" }}
+            fontWeight={800}
+            gutterBottom
+          >
             {formatKRW(totalAssetValue)}
           </Typography>
           <Box sx={{ display: "flex", alignItems: "center", gap: 2, mt: 3 }}>
@@ -335,14 +366,20 @@ function Portfolio() {
           {/* 보유 현금 */}
           <Card
             sx={{
-              p: 3,
+              p: { xs: 2, md: 3 },
               background:
                 "linear-gradient(135deg, rgba(33, 150, 243, 0.1) 0%, rgba(33, 150, 243, 0.05) 100%)",
               border: "1px solid",
               borderColor: "primary.main",
             }}
           >
-            <Box sx={{ display: "flex", alignItems: "center", mb: 1.5 }}>
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                mb: { xs: 1, md: 1.5 },
+              }}
+            >
               <AttachMoneyIcon
                 sx={{ fontSize: 24, color: "primary.main", mr: 1 }}
               />
@@ -378,8 +415,14 @@ function Portfolio() {
           </Card>
 
           {/* 보유 종목 */}
-          <Card sx={{ p: 3 }}>
-            <Box sx={{ display: "flex", alignItems: "center", mb: 1.5 }}>
+          <Card sx={{ p: { xs: 2, md: 3 } }}>
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                mb: { xs: 1, md: 1.5 },
+              }}
+            >
               <PieChartIcon
                 sx={{ fontSize: 24, color: "text.primary", mr: 1 }}
               />
@@ -406,12 +449,18 @@ function Portfolio() {
         sx={{
           display: "grid",
           gridTemplateColumns: { xs: "1fr", sm: "repeat(3, 1fr)" },
-          gap: 3,
-          mb: 4,
+          gap: { xs: 2, md: 3 },
+          mb: { xs: 3, md: 4 },
         }}
       >
-        <Card sx={{ p: 3 }}>
-          <Box sx={{ display: "flex", alignItems: "center", mb: 1.5 }}>
+        <Card sx={{ p: { xs: 2, md: 3 } }}>
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              mb: { xs: 1, md: 1.5 },
+            }}
+          >
             <ShowChartIcon
               sx={{ fontSize: 24, color: "text.primary", mr: 1 }}
             />
@@ -427,8 +476,14 @@ function Portfolio() {
           </Typography>
         </Card>
 
-        <Card sx={{ p: 3 }}>
-          <Box sx={{ display: "flex", alignItems: "center", mb: 1.5 }}>
+        <Card sx={{ p: { xs: 2, md: 3 } }}>
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              mb: { xs: 1, md: 1.5 },
+            }}
+          >
             <TrendingUpIcon
               sx={{
                 fontSize: 24,
@@ -456,8 +511,14 @@ function Portfolio() {
           </Typography>
         </Card>
 
-        <Card sx={{ p: 3 }}>
-          <Box sx={{ display: "flex", alignItems: "center", mb: 1.5 }}>
+        <Card sx={{ p: { xs: 2, md: 3 } }}>
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              mb: { xs: 1, md: 1.5 },
+            }}
+          >
             <PieChartIcon sx={{ fontSize: 24, color: "text.primary", mr: 1 }} />
             <Typography variant="body2" color="text.tertiary" fontWeight={600}>
               수익률
@@ -516,11 +577,19 @@ function Portfolio() {
           )}
         </Box>
         {assets.length === 0 ? (
-          <Box sx={{ p: 8, textAlign: "center" }}>
+          <Box sx={{ p: { xs: 4, md: 8 }, textAlign: "center" }}>
             <PieChartIcon
-              sx={{ fontSize: 64, color: "text.tertiary", mb: 2 }}
+              sx={{
+                fontSize: { xs: 48, md: 64 },
+                color: "text.tertiary",
+                mb: 2,
+              }}
             />
-            <Typography variant="h6" color="text.tertiary" gutterBottom>
+            <Typography
+              variant={{ xs: "body1", md: "h6" }}
+              color="text.tertiary"
+              gutterBottom
+            >
               보유 중인 코인이 없습니다
             </Typography>
             <Typography variant="body2" color="text.tertiary" sx={{ mb: 3 }}>

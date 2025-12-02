@@ -1,4 +1,13 @@
-import { Box, Card, Typography, Skeleton, Stack, Chip } from "@mui/material";
+import {
+  Box,
+  Card,
+  Typography,
+  Skeleton,
+  Stack,
+  Chip,
+  useMediaQuery,
+  useTheme,
+} from "@mui/material";
 import TrendingUpIcon from "@mui/icons-material/TrendingUp";
 import TrendingDownIcon from "@mui/icons-material/TrendingDown";
 import {
@@ -10,6 +19,8 @@ import {
 } from "../../utils/apiHelpers";
 
 function PriceCard({ ticker, market, loading = false }) {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
   if (loading) {
     return (
       <Card sx={{ p: 3 }}>
@@ -57,18 +68,22 @@ function PriceCard({ ticker, market, loading = false }) {
         overflow: "hidden",
       }}
     >
-      <Box sx={{ p: 3 }}>
+      <Box sx={{ p: { xs: 2, md: 3 } }}>
         {/* 헤더 - 코인명과 마켓코드 */}
         <Box
           sx={{
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            mb: 3,
+            mb: { xs: 2, md: 3 },
           }}
         >
           <Box>
-            <Typography variant="h5" fontWeight={700} gutterBottom>
+            <Typography
+              variant={{ xs: "h6", md: "h5" }}
+              fontWeight={700}
+              gutterBottom
+            >
               {market?.korean_name || ticker.market}
             </Typography>
             <Typography
@@ -90,9 +105,9 @@ function PriceCard({ ticker, market, loading = false }) {
         </Box>
 
         {/* 현재가와 변동률 */}
-        <Box sx={{ mb: 3 }}>
+        <Box sx={{ mb: { xs: 2, md: 3 } }}>
           <Typography
-            variant="h3"
+            variant={{ xs: "h4", md: "h3" }}
             fontWeight={800}
             sx={{
               mb: 1,
@@ -104,19 +119,26 @@ function PriceCard({ ticker, market, loading = false }) {
           </Typography>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
             {isRise && (
-              <TrendingUpIcon sx={{ fontSize: 24, color: changeColor }} />
+              <TrendingUpIcon
+                sx={{ fontSize: { xs: 20, md: 24 }, color: changeColor }}
+              />
             )}
             {isFall && (
-              <TrendingDownIcon sx={{ fontSize: 24, color: changeColor }} />
+              <TrendingDownIcon
+                sx={{ fontSize: { xs: 20, md: 24 }, color: changeColor }}
+              />
             )}
             <Typography
-              variant="h6"
+              variant={{ xs: "body1", md: "h6" }}
               fontWeight={700}
               sx={{ color: changeColor }}
             >
               {formatChangeRate(ticker.signed_change_rate)}
             </Typography>
-            <Typography variant="body1" sx={{ color: changeColor }}>
+            <Typography
+              variant={{ xs: "body2", md: "body1" }}
+              sx={{ color: changeColor }}
+            >
               {formatChangePrice(ticker.signed_change_price)}
             </Typography>
           </Box>
@@ -126,9 +148,9 @@ function PriceCard({ ticker, market, loading = false }) {
         <Box
           sx={{
             display: "grid",
-            gridTemplateColumns: "repeat(4, 1fr)",
-            gap: 2,
-            p: 2,
+            gridTemplateColumns: { xs: "repeat(2, 1fr)", md: "repeat(4, 1fr)" },
+            gap: { xs: 1.5, md: 2 },
+            p: { xs: 1.5, md: 2 },
             bgcolor: "background.default",
             borderRadius: 2,
             mb: 2,
@@ -194,10 +216,10 @@ function PriceCard({ ticker, market, loading = false }) {
 
         {/* 거래량 정보 */}
         <Stack
-          direction="row"
-          spacing={3}
+          direction={{ xs: "column", sm: "row" }}
+          spacing={{ xs: 1.5, md: 3 }}
           sx={{
-            p: 2,
+            p: { xs: 1.5, md: 2 },
             bgcolor: "background.default",
             borderRadius: 2,
           }}
@@ -236,7 +258,7 @@ function PriceCard({ ticker, market, loading = false }) {
       {/* 52주 최고/최저 바 */}
       <Box
         sx={{
-          p: 2,
+          p: { xs: 1.5, md: 2 },
           bgcolor: "background.default",
           borderTop: 1,
           borderColor: "divider",

@@ -20,6 +20,8 @@ import {
   Step,
   StepLabel,
   StepContent,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
 import Visibility from "@mui/icons-material/Visibility";
 import VisibilityOff from "@mui/icons-material/VisibilityOff";
@@ -35,6 +37,8 @@ import useApiKeyStore from "../store/apiKeyStore";
 import { privateApi } from "../services/bithumbApi";
 
 function Settings() {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
   const {
     accessKey: storedAccessKey,
     secretKey: storedSecretKey,
@@ -180,14 +184,21 @@ function Settings() {
   ];
 
   return (
-    <Box sx={{ pb: 4 }}>
-      {/* 헤더 */}
-      <Box sx={{ mb: 4 }}>
-        <Typography variant="h4" fontWeight={800} gutterBottom>
+    <Box sx={{ pb: { xs: 3, md: 4 } }}>
+      <Box sx={{ mb: { xs: 3, md: 4 } }}>
+        <Typography
+          variant={{ xs: "h5", md: "h4" }}
+          fontWeight={800}
+          gutterBottom
+        >
           설정
         </Typography>
-        <Typography variant="body2" color="text.tertiary">
-          API 키 관리 및 앱 설정
+        <Typography
+          variant="body2"
+          color="text.tertiary"
+          sx={{ display: { xs: "none", sm: "block" } }}
+        >
+          빗썸 API 키 관리 및 앱 설정
         </Typography>
       </Box>
 
@@ -195,7 +206,7 @@ function Settings() {
         sx={{
           display: "grid",
           gridTemplateColumns: { xs: "1fr", lg: "2fr 1fr" },
-          gap: 3,
+          gap: { xs: 2, md: 3 },
         }}
       >
         {/* 왼쪽: API 키 입력 */}
